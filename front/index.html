@@ -7,8 +7,11 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <strong>Anime Invaders</strong>
+<header class="topo">
+  <div>
+    <strong>Anime Invaders</strong>
+    <span class="sub">Base de balanceamento · Fase 1</span>
+  </div>
   <nav>
     <button data-tela="mundos" class="ativo">Mundos</button>
     <button data-tela="config">Config</button>
@@ -17,40 +20,87 @@
 </header>
 
 <main>
+  <!-- MUNDOS -->
   <section id="mundos">
-    <div class="barra">
-      <div id="lista-mundos" class="mundos"></div>
-      <details class="drop">
-        <summary id="versao">Normal</summary>
-        <div class="menu">
-          <button data-shiny="false">Normal</button>
-          <button data-shiny="true">✦ Shiny</button>
+    <div class="painel">
+      <div id="lista-mundos" class="pilulas"></div>
+
+      <div class="controles">
+        <div class="nivel">
+          <label for="nivel">Nível</label>
+          <button data-passo="-1" aria-label="Diminuir nível">−</button>
+          <input id="nivel" type="number" min="1" value="1" inputmode="numeric">
+          <button data-passo="1" aria-label="Aumentar nível">+</button>
+          <input id="nivel-slider" type="range" min="1" value="1" aria-label="Nível">
+          <span class="max">máx <span id="nivel-max"></span></span>
         </div>
-      </details>
+
+        <details class="drop">
+          <summary id="versao">Normal</summary>
+          <div class="menu">
+            <button data-shiny="false">Normal</button>
+            <button data-shiny="true">✦ Shiny</button>
+          </div>
+        </details>
+      </div>
     </div>
+
+    <p id="resumo" class="resumo"></p>
     <div id="cards" class="cards"></div>
   </section>
 
+  <!-- CONFIG -->
   <section id="config" hidden>
-    <table>
-      <tr><td>Damage, Luck, XP, Drop</td><td>começam em 1x</td></tr>
-      <tr><td>Crítico</td><td>3x o dano</td></tr>
-      <tr><td>Chance de crítico</td><td>a definir</td></tr>
-      <tr><td>Buffs</td><td>somam e depois multiplicam a base</td></tr>
-    </table>
+    <h2>Status iniciais do jogador</h2>
+    <div class="grade">
+      <div class="bloco"><span>Damage</span><b>1x</b></div>
+      <div class="bloco"><span>Luck</span><b>1x</b></div>
+      <div class="bloco"><span>XP</span><b>1x</b></div>
+      <div class="bloco"><span>Drop</span><b>1x</b></div>
+      <div class="bloco"><span>Chance de crítico</span><b class="pend">a definir</b></div>
+      <div class="bloco"><span>Dano crítico</span><b>3x</b></div>
+    </div>
+
+    <h2>Buffs</h2>
+    <div class="caixa">
+      Buffs do mesmo status <b>somam</b> entre si; o total <b>multiplica</b> o valor base.
+      <code>mult = 1 + soma(bônus)</code>
+      <small>Ex.: +0,5x e +1x de dano → 1 + 0,5 + 1 = <b>2,5x</b></small>
+    </div>
+
+    <h2>Cálculo de dano (nesta ordem)</h2>
+    <ol class="passos">
+      <li><b>Dano base</b> do personagem</li>
+      <li>× <b>nível</b> <small>1 + 0,05 × (nível − 1) · provisório</small></li>
+      <li>× <b>2</b> se Shiny</li>
+      <li>× <b>multiplicador da ult</b> se for ult</li>
+      <li>× <b>buff de dano</b> do jogador</li>
+      <li>× <b>3</b> se crítico</li>
+    </ol>
+
+    <h2>Shiny</h2>
+    <div class="grade">
+      <div class="bloco"><span>Dano base</span><b>2x</b></div>
+      <div class="bloco"><span>Hits e mult. da ult</span><b>iguais</b></div>
+      <div class="bloco"><span>XP para evoluir</span><b>2x</b></div>
+      <div class="bloco"><span>XP ao sacrificar</span><b>2x</b></div>
+    </div>
   </section>
 
+  <!-- XP -->
   <section id="xp" hidden>
-    <table>
-      <tr><th>Raridade</th><th>Normal</th><th>Shiny</th><th>Tempo</th></tr>
-      <tr><td class="comum">Comum</td><td>47.250</td><td>94.500</td><td>30 min</td></tr>
-      <tr><td class="raro">Raro</td><td>94.500</td><td>189.000</td><td>1 h</td></tr>
-      <tr><td class="epico">Épico</td><td>189.000</td><td>378.000</td><td>2 h</td></tr>
-      <tr><td class="lendario">Lendário</td><td>330.750</td><td>661.500</td><td>3h30</td></tr>
-      <tr><td class="mitico">Mítico</td><td>661.500</td><td>1.323.000</td><td>7 h</td></tr>
-      <tr><td class="secreto">Secreto</td><td>945.000</td><td>1.890.000</td><td>10 h</td></tr>
-    </table>
-    <p class="nota">XP total até o nível 40.</p>
+    <h2>XP acumulado por nível</h2>
+    <div class="tabela"><table id="tabela-xp"></table></div>
+    <p class="nota">Valores até 40 são fixos. A divisão entre níveis segue uma curva provisória (ver docs).</p>
+
+    <h2>Premissas</h2>
+    <div class="grade">
+      <div class="bloco"><span>Ritmo</span><b>5.400 giros/h</b><small>3 giros a cada 2 s</small></div>
+      <div class="bloco"><span>Comum 1º mundo</span><b>12,5 XP</b></div>
+      <div class="bloco"><span>Comum último mundo</span><b>17,5 XP</b><small>+40%</small></div>
+      <div class="bloco"><span>Farm no último mundo</span><b>94.500 XP/h</b></div>
+    </div>
+    <div class="caixa"><code>XP até 40 = 5.400 × horas × 17,5</code></div>
   </section>
 </main>
 

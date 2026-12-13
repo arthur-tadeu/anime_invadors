@@ -1,57 +1,78 @@
-# Progressão de XP
+# Progressão: nível e XP
 
-Nível máximo: **40**. Custo total por **raridade** (não é taxa fixa igual para todos).
+## Nível
+- Nível mínimo **1**, máximo **40** (`NIVEL_MAX`). Valores fora disso são travados no limite.
+- Faixas: Fase 1 = 1–10 · Fase 2 = 11–20 · Fase 3 = 21–30 · Endgame = 31–40.
 
-## Faixas de nível
-| Faixa    | Níveis |
-|----------|--------|
-| Fase 1   | 1–10   |
-| Fase 2   | 11–20  |
-| Fase 3   | 21–30  |
-| Endgame  | 31–40  |
+### Dano por nível (PROVISÓRIO)
+```
+escala(nivel) = 1 + CRESCIMENTO_DANO × (nivel - 1)      -- CRESCIMENTO_DANO = 0.05
+```
+| Nível | 1 | 10 | 20 | 30 | 40 |
+|---|---|---|---|---|---|
+| Escala | 1x | 1,45x | 1,95x | 2,45x | 2,95x |
 
-## XP total acumulado do nível 1 ao 40
-| Raridade | Normal     | Shiny (2x)  | Tempo-alvo |
-|----------|------------|-------------|------------|
-| Comum    | 47.250     | 94.500      | 30 min     |
-| Raro     | 94.500     | 189.000     | 1 h        |
-| Épico    | 189.000    | 378.000     | 2 h        |
-| Lendário | 330.750    | 661.500     | 3h30       |
-| Mítico   | 661.500    | 1.323.000   | 7 h        |
-| Secreto  | 945.000    | 1.890.000   | 10 h       |
+## XP total do nível 1 ao 40 (definido)
+| Raridade | Normal | Shiny (2x) | Tempo-alvo |
+|---|---|---|---|
+| Comum | 47.250 | 94.500 | 30 min |
+| Raro | 94.500 | 189.000 | 1 h |
+| Épico | 189.000 | 378.000 | 2 h |
+| Lendário | 330.750 | 661.500 | 3h30 |
+| Mítico | 661.500 | 1.323.000 | 7 h |
+| Secreto | 945.000 | 1.890.000 | 10 h |
 
-## Premissas do cálculo
-- Ritmo: **3 giros a cada 2 s** = **5.400 giros/hora**.
+Fórmula: `XP até 40 = 5.400 giros/h × horas × 17,5 XP`.
+
+### Premissas
+- Ritmo: 3 giros a cada 2 s = **5.400 giros/h**.
 - Cada giro = 1 carta Comum usada como material.
-- XP médio de Comum do **primeiro mundo: 12,5**.
-- XP médio de Comum do **último mundo: 17,5** (+40%; não usar +80%/+100% por fase).
-- Último mundo: 5.400 × 17,5 = **94.500 XP/hora**.
-- **Fórmula:** `XP necessário = 5400 × horas × 17,5`
-  (ex.: Lendário = 5400 × 3,5 × 17,5 = 330.750 ✔)
+- XP de Comum: **12,5** no 1º mundo, **17,5** no último (+40%; não usar +80% ou +100%).
+- Último mundo: 5.400 × 17,5 = **94.500 XP/h**.
+- Tempo-alvo considera só Comuns normais do último mundo.
+
+## Curva de XP por nível (PROVISÓRIO)
+XP **acumulado** desde o nível 1 até chegar ao nível `n`:
+```
+xpAcumulado(n) = xpAte40[raridade] × ((n - 1) / 39) ^ CURVA_XP     -- CURVA_XP = 1.5
+xpParaProximo(n) = xpAcumulado(n + 1) - xpAcumulado(n)
+```
+Arredondar para inteiro. Garante `xpAcumulado(1) = 0` e `xpAcumulado(40) = total`.
+Shiny: multiplicar por `SHINY_MULT`.
+
+Marcos (Normal):
+| Raridade | Nv 10 | Nv 20 | Nv 30 | Nv 40 |
+|---|---|---|---|---|
+| Comum | 5.238 | 16.067 | 30.297 | 47.250 |
+| Raro | 10.476 | 32.134 | 60.594 | 94.500 |
+| Épico | 20.952 | 64.268 | 121.189 | 189.000 |
+| Lendário | 36.666 | 112.469 | 212.080 | 330.750 |
+| Mítico | 73.333 | 224.938 | 424.160 | 661.500 |
+| Secreto | 104.761 | 321.340 | 605.943 | 945.000 |
 
 ## Sacrifício
-- Carta normal → XP base da carta.
-- Carta Shiny → **2x** o XP da normal correspondente.
-- Comum 1º mundo = 12,5 XP / Comum último mundo = 17,5 XP.
-- Raro ou superior: **ainda não balanceado**.
-- Multiplicador `xp` do jogador (ver `config_jogo`) aplica sobre o XP ganho.
+- Normal → XP base da carta. Shiny → 2x.
+- Comum: 12,5 XP (1º mundo) / 17,5 XP (último mundo).
+- Raro ou superior: ABERTO.
+- O status `xp` do jogador multiplica o XP recebido.
 
-## Dados prontos (Luau)
+## Luau
 ```lua
 -- ReplicatedStorage/Config/XP
-return {
+local XP = {
 	NIVEL_MAX = 40,
-	XPTotalAte40 = {
-		Comum = 47250, Raro = 94500, Epico = 189000,
-		Lendario = 330750, Mitico = 661500, Secreto = 945000,
+	CURVA_XP = 1.5, -- PROVISÓRIO
+	XPAte40 = {
+		comum = 47250, raro = 94500, epico = 189000,
+		lendario = 330750, mitico = 661500, secreto = 945000,
 	},
-	XPSacrificio = { ComumPrimeiroMundo = 12.5, ComumUltimoMundo = 17.5 },
-	-- custo Shiny = XPTotalAte40[raridade] * SHINY_MULT
+	XPSacrificio = { comumPrimeiroMundo = 12.5, comumUltimoMundo = 17.5 },
 }
-```
 
-## Pendências
-- **Curva por nível** (como dividir o total entre os 40 níveis) ainda não definida.
-  Sugestão para quando for implementar: curva exponencial leve,
-  `xpNivel(n) = total × (n^1.5) / soma(k^1.5, k=1..39)`, garantindo que a soma bata o total.
-- XP de sacrifício de Raro+.
+function XP.acumulado(raridade: string, nivel: number, isShiny: boolean): number
+	local total = XP.XPAte40[raridade] * (isShiny and 2 or 1)
+	return math.round(total * ((nivel - 1) / (XP.NIVEL_MAX - 1)) ^ XP.CURVA_XP)
+end
+
+return XP
+```

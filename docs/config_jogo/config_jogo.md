@@ -1,54 +1,96 @@
-# Config do jogo — multiplicadores globais
+# Config do jogo
 
-## Valores iniciais do jogador
-Todo jogador começa com **1x** em tudo:
+Regras globais: status do jogador, buffs, crítico, Shiny e cálculo de dano.
 
-| Stat          | Inicial | O que afeta |
-|---------------|---------|-------------|
-| damage        | 1x      | dano de todos os hits e ults |
-| luck          | 1x      | chance de raridades melhores / shiny no giro |
-| xp            | 1x      | XP ganho (sacrifício/evolução) |
-| drop          | 1x      | quantidade/chance de drops |
-| crit_chance   | base (definir, ex.: 0%) | chance de um hit ser crítico |
-| crit_damage   | **3x** fixo | crítico **triplica** o dano |
+## Constantes
+| Constante | Valor | Status |
+|---|---|---|
+| `HIT_INTERVALO` | 1 segundo | definido |
+| `CRIT_MULT` | 3 (crítico triplica o dano) | definido |
+| `SHINY_MULT` | 2 | definido |
+| `NIVEL_MAX` | 40 | definido |
+| `CRESCIMENTO_DANO` | 0.05 | PROVISÓRIO — ver [progressao_xp.md](../xp/progressao_xp.md) |
+| `CRIT_CHANCE_INICIAL` | — | ABERTO |
 
-## Como os buffs se combinam
-1. **Buffs do mesmo stat SOMAM entre si** (bônus aditivo em cima do 1x).
-   `multStat = 1 + soma(bônus)`
-   Ex.: buff +0,5x damage e buff +1x damage → `1 + 0,5 + 1 = 2,5x`.
-2. **O total resultante MULTIPLICA o valor base.**
-   `valorFinal = valorBase × multStat`
+## Status iniciais do jogador
+Todo jogador começa com **1x** em tudo.
 
-> Se no futuro existir buff "multiplicativo" (ex.: gamepass 2x), ele entra como camada separada:
-> `multStat = (1 + soma(bônus aditivos)) × produto(multiplicadores especiais)`.
+| Status | Inicial | Afeta |
+|---|---|---|
+| `damage` | 1x | dano de hits e ults |
+| `luck` | 1x | chance de raridades melhores e de Shiny ao girar (detalhe ABERTO) |
+| `xp` | 1x | XP recebido ao evoluir/sacrificar |
+| `drop` | 1x | drops (detalhe ABERTO) |
+| `critChance` | ABERTO | chance de um ataque ser crítico (máx. 100%) |
 
-## Fórmula de dano (ordem de aplicação)
+## Buffs: somam, depois multiplicam
+1. Bônus do **mesmo status somam** entre si sobre a base 1.
+2. O total **multiplica** o valor que o status afeta.
+
 ```
-danoHit   = danoBase(nível) × (isShiny ? 2 : 1)
-se for ult: danoHit = danoHit × multUlt
-danoHit   = danoHit × multDamage
-se crítico (random < critChance): danoHit = danoHit × 3
+multStatus = 1 + soma(bônus do status)
+valorFinal = valorBase × multStatus
+```
+Ex.: +0,5x e +1x de damage → `1 + 0,5 + 1 = 2,5x`.
+
+Se um dia existir multiplicador especial (ex.: gamepass 2x), ele entra como camada separada:
+`multStatus = (1 + soma(bônus)) × produto(multiplicadores especiais)`.
+
+## Shiny
+| Atributo | Shiny |
+|---|---|
+| Dano base | 2x |
+| Hits para ultar | igual |
+| Multiplicador da ult | igual (o dano da ult dobra porque o base dobra) |
+| XP para evoluir | 2x |
+| XP ao ser sacrificada | 2x |
+
+## Ult
+- Cada hit normal soma 1 na carga.
+- Ao atingir `hitsUlt`, o **próximo** ataque é a ult e a carga volta a 0. (PROVISÓRIO)
+- Um ciclo completo dura `hitsUlt + 1` segundos.
+
+## Fórmula de dano (aplicar nesta ordem)
+```
+dano = danoBase                                  -- do personagem (ver personagens/)
+dano = dano × (1 + CRESCIMENTO_DANO × (nivel - 1))
+se isShiny:  dano = dano × SHINY_MULT
+se for ult:  dano = dano × multUlt
+dano = dano × multDamage                         -- buffs do jogador
+se crítico:  dano = dano × CRIT_MULT             -- random() < critChance
 ```
 
-## Crítico
-- `critChance` também é stat buffável (soma de bônus, limitar a 100%).
-- Multiplicador crítico = **3x** (constante).
-- Ult pode critar? → **decidir** (padrão sugerido: sim).
+DPS médio (sem buffs e sem crítico), usado no site:
+```
+dpsMedio = (hitsUlt × dano + dano × multUlt) / (hitsUlt + 1)
+```
 
-## Dados prontos (Luau)
+## Luau
 ```lua
 -- ReplicatedStorage/Config/ConfigJogo
-return {
-	StatsIniciais = { damage = 1, luck = 1, xp = 1, drop = 1, critChance = 0 },
-	CRIT_MULT  = 3,
+local ConfigJogo = {
+	HIT_INTERVALO = 1,
+	CRIT_MULT = 3,
 	SHINY_MULT = 2,
-	HIT_INTERVALO = 1, -- segundos
+	NIVEL_MAX = 40,
+	CRESCIMENTO_DANO = 0.05, -- PROVISÓRIO
+	StatusIniciais = { damage = 1, luck = 1, xp = 1, drop = 1, critChance = 0 }, -- critChance ABERTO
 }
 
--- uso: mult = 1 + soma dos bônus do stat
-local function calcMult(bonuses)
+function ConfigJogo.mult(bonus: { number }): number
 	local total = 1
-	for _, b in ipairs(bonuses) do total += b end
+	for _, b in bonus do total += b end
 	return total
 end
+
+function ConfigJogo.dano(p, nivel: number, isShiny: boolean, isUlt: boolean, multDamage: number, critChance: number): number
+	local d = p.danoBase * (1 + ConfigJogo.CRESCIMENTO_DANO * (nivel - 1))
+	if isShiny then d *= ConfigJogo.SHINY_MULT end
+	if isUlt then d *= p.multUlt end
+	d *= multDamage
+	if math.random() < critChance then d *= ConfigJogo.CRIT_MULT end
+	return d
+end
+
+return ConfigJogo
 ```
