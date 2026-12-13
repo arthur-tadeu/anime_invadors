@@ -5,7 +5,7 @@ Itens marcados **ABERTO** não têm valor: não implemente sem confirmar.
 
 | # | Assunto | Status | Valor atual / proposta | Onde |
 |---|---|---|---|---|
-| 1 | Crescimento de dano por nível | PROVISÓRIO | +5% do dano base por nível (`CRESCIMENTO_DANO = 0.05`) → nv 40 = 2,95x | [progressao_xp.md](xp/progressao_xp.md) |
+| 1 | Crescimento de dano por nível | DEFINIDO | +15% composto (`CRESCIMENTO_DANO = 1.15`) → nv 40 ≈ 232,9x | [progressao_xp.md](xp/progressao_xp.md) |
 | 2 | Divisão do XP entre os níveis | PROVISÓRIO | curva com expoente 1,5 (`CURVA_XP = 1.5`) | [progressao_xp.md](xp/progressao_xp.md) |
 | 3 | Momento da ult | PROVISÓRIO | após `hitsUlt` hits normais, o **próximo** ataque é a ult | [config_jogo.md](config_jogo/config_jogo.md) |
 | 4 | Chance de crítico inicial | ABERTO | — | [config_jogo.md](config_jogo/config_jogo.md) |

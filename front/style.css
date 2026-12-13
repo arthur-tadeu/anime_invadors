@@ -1,14 +1,53 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* Tema claro (padrão) */
 :root {
-  --fundo: #0e0f14;
-  --superficie: #171922;
-  --superficie-2: #20232e;
-  --borda: #262a37;
-  --texto: #e8e9f0;
-  --suave: #8b8fa3;
+  color-scheme: light;
+  --fundo: #f6f7f9;
+  --superficie: #ffffff;
+  --superficie-2: #eef0f3;
+  --hover: #e3e6eb;
+  --borda: #e4e6ea;
+  --texto: #111318;
+  --suave: #6b7080;
+  --destaque: #2f6fec;
+  --sombra: 0 1px 2px #1113180d, 0 4px 16px #11131808;
+  --sombra-menu: 0 12px 32px #11131826;
+  --shiny: #c99400;
+  --shiny-fundo: #fff8e1;
+  --pend: #c26a00;
+
+  --c-comum: #6b7280;
+  --c-raro: #2f6fec;
+  --c-epico: #8b3fe0;
+  --c-lendario: #d97706;
+  --c-mitico: #e11d48;
+  --c-secreto: #059669;
+}
+
+/* Modo noturno: preto puro */
+[data-tema="escuro"] {
+  color-scheme: dark;
+  --fundo: #000000;
+  --superficie: #000000;
+  --superficie-2: #111111;
+  --hover: #1c1c1c;
+  --borda: #222222;
+  --texto: #f5f5f5;
+  --suave: #8a8a8a;
   --destaque: #7aa8ff;
+  --sombra: none;
+  --sombra-menu: 0 12px 32px #000;
   --shiny: #ffd76a;
+  --shiny-fundo: #1a1503;
+  --pend: #ffb347;
+
+  --c-comum: #b8bcc8;
+  --c-raro: #5aa9ff;
+  --c-epico: #b77bff;
+  --c-lendario: #ffb347;
+  --c-mitico: #ff5f7a;
+  --c-secreto: #4ff0c0;
 }
 
 body {
@@ -16,7 +55,12 @@ body {
   background: var(--fundo);
   color: var(--texto);
   line-height: 1.45;
+  transition: background .2s, color .2s;
 }
+
+.topo-dir { display: flex; align-items: center; gap: 8px; }
+.tema { width: 34px; height: 34px; padding: 0; font-size: 1rem; background: var(--superficie-2); color: var(--texto); }
+.tema:hover { background: var(--hover); }
 
 .topo, main { max-width: 1040px; margin: 0 auto; padding: 22px 20px; }
 .topo { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
@@ -40,6 +84,7 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
 
 /* ---------- painel de controles ---------- */
 .painel {
+  box-shadow: var(--sombra);
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
   background: var(--superficie);
   border: 1px solid var(--borda);
@@ -52,7 +97,7 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
 .nivel { display: flex; align-items: center; gap: 4px; }
 .nivel label { font-size: .8rem; color: var(--suave); margin-right: 4px; }
 .nivel button { width: 30px; height: 30px; padding: 0; background: var(--superficie-2); color: var(--texto); }
-.nivel button:hover { background: #2c3040; }
+.nivel button:hover { background: var(--hover); }
 .nivel input[type=number] {
   width: 52px; height: 30px; text-align: center;
   font: inherit; font-weight: 600; font-variant-numeric: tabular-nums;
@@ -74,10 +119,10 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
   background: var(--superficie-2);
   border: 1px solid var(--borda);
   border-radius: 10px;
-  box-shadow: 0 12px 32px #000a;
+  box-shadow: var(--sombra-menu);
 }
 .menu button { display: block; width: 100%; text-align: left; border-radius: 6px; }
-.menu button:hover { background: #2c3040; }
+.menu button:hover { background: var(--hover); }
 
 .resumo { margin: 18px 4px 12px; font-size: .8rem; color: var(--suave); }
 
@@ -86,6 +131,7 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
 
 .card {
   position: relative;
+  box-shadow: var(--sombra);
   background: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: 14px;
@@ -130,7 +176,7 @@ dd small { font-size: .75rem; font-weight: 400; color: var(--suave); }
 .progresso i { display: block; height: 100%; background: var(--cor); border-radius: inherit; transition: width .2s; }
 .xp small { font-size: .7rem; color: var(--suave); }
 
-.card.shiny { background: linear-gradient(155deg, #2a2618 0%, var(--superficie) 55%); }
+.card.shiny { background: linear-gradient(155deg, var(--shiny-fundo) 0%, var(--superficie) 60%); }
 .card.shiny h3::after { content: " ✦"; color: var(--shiny); }
 
 .vazio {
@@ -141,12 +187,12 @@ dd small { font-size: .75rem; font-weight: 400; color: var(--suave); }
 }
 
 /* ---------- cores das raridades ---------- */
-.r-comum    { --cor: #b8bcc8; }
-.r-raro     { --cor: #5aa9ff; }
-.r-epico    { --cor: #b77bff; }
-.r-lendario { --cor: #ffb347; }
-.r-mitico   { --cor: #ff5f7a; }
-.r-secreto  { --cor: #4ff0c0; }
+.r-comum    { --cor: var(--c-comum); }
+.r-raro     { --cor: var(--c-raro); }
+.r-epico    { --cor: var(--c-epico); }
+.r-lendario { --cor: var(--c-lendario); }
+.r-mitico   { --cor: var(--c-mitico); }
+.r-secreto  { --cor: var(--c-secreto); }
 
 /* ---------- config / xp ---------- */
 section h2 { font-size: .95rem; font-weight: 600; margin: 28px 0 12px; }
@@ -184,7 +230,7 @@ th { color: var(--suave); font-weight: 500; font-size: .78rem; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 
 .nota { margin-top: 10px; font-size: .75rem; color: var(--suave); }
-.pend { color: #ffb347; }
+.pend { color: var(--pend); }
 
 @media (max-width: 640px) {
   .nivel input[type=range] { display: none; }

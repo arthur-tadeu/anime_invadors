@@ -10,15 +10,15 @@ aplique a fórmula de [config_jogo.md](../config_jogo/config_jogo.md).
 ## Atributos
 | ID | Nome | Raridade | `danoBase` | `hitsUlt` | `multUlt` | Ult no nv 1 | Ult no nv 40 |
 |---|---|---|---|---|---|---|---|
-| `krilin` | Krilin | Comum | 3 | 4 | 5 | 15 | 44,25 |
-| `yanshu` | Yanshu | Comum | 5 | 5 | 6 | 30 | 88,5 |
-| `goharu` | Goharu | Raro | 8 | 9 | 9 | 72 | 212,4 |
-| `farmador_aura` | Farmador Aura | Épico | 12 | 8 | 5 | 60 | 177 |
-| `nappar` | Nappar | Lendário | 23 | 3 | 2.5 | 57,5 | 169,6 |
-| `koku` | Koku | Mítico | 35 | 5 | 3.5 | 122,5 | 361,4 |
-| `vegu` | Vegu | Secreto | 110 | 7 | 10 | 1.100 | 3.245 |
+| `krilin` | Krilin | Comum | 3 | 4 | 5 | 15 | 3.494 |
+| `yanshu` | Yanshu | Comum | 5 | 5 | 6 | 30 | 6.988 |
+| `goharu` | Goharu | Raro | 8 | 9 | 9 | 72 | 16.771 |
+| `farmador_aura` | Farmador Aura | Épico | 12 | 8 | 5 | 60 | 13.975 |
+| `nappar` | Nappar | Lendário | 23 | 3 | 2.5 | 57,5 | 13.393 |
+| `koku` | Koku | Mítico | 35 | 5 | 3.5 | 122,5 | 28.533 |
+| `vegu` | Vegu | Secreto | 110 | 7 | 10 | 1.100 | 256.217 |
 
-> Nv 40 usa a escala PROVISÓRIA de 2,95x. Shiny: dobrar tudo.
+> Nv 40 = base × 1,15^39 ≈ 232,92x. Shiny: dobrar tudo.
 
 ## Identidade de combate
 | Personagem | Perfil |

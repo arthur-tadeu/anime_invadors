@@ -9,7 +9,7 @@ Regras globais: status do jogador, buffs, crítico, Shiny e cálculo de dano.
 | `CRIT_MULT` | 3 (crítico triplica o dano) | definido |
 | `SHINY_MULT` | 2 | definido |
 | `NIVEL_MAX` | 40 | definido |
-| `CRESCIMENTO_DANO` | 0.05 | PROVISÓRIO — ver [progressao_xp.md](../xp/progressao_xp.md) |
+| `CRESCIMENTO_DANO` | 1.15 (+15% por nível, composto) | definido — ver [progressao_xp.md](../xp/progressao_xp.md) |
 | `CRIT_CHANCE_INICIAL` | — | ABERTO |
 
 ## Status iniciais do jogador
@@ -53,7 +53,7 @@ Se um dia existir multiplicador especial (ex.: gamepass 2x), ele entra como cama
 ## Fórmula de dano (aplicar nesta ordem)
 ```
 dano = danoBase                                  -- do personagem (ver personagens/)
-dano = dano × (1 + CRESCIMENTO_DANO × (nivel - 1))
+dano = dano × CRESCIMENTO_DANO ^ (nivel - 1)
 se isShiny:  dano = dano × SHINY_MULT
 se for ult:  dano = dano × multUlt
 dano = dano × multDamage                         -- buffs do jogador
@@ -73,7 +73,7 @@ local ConfigJogo = {
 	CRIT_MULT = 3,
 	SHINY_MULT = 2,
 	NIVEL_MAX = 40,
-	CRESCIMENTO_DANO = 0.05, -- PROVISÓRIO
+	CRESCIMENTO_DANO = 1.15, -- +15% por nível, composto
 	StatusIniciais = { damage = 1, luck = 1, xp = 1, drop = 1, critChance = 0 }, -- critChance ABERTO
 }
 
@@ -84,7 +84,7 @@ function ConfigJogo.mult(bonus: { number }): number
 end
 
 function ConfigJogo.dano(p, nivel: number, isShiny: boolean, isUlt: boolean, multDamage: number, critChance: number): number
-	local d = p.danoBase * (1 + ConfigJogo.CRESCIMENTO_DANO * (nivel - 1))
+	local d = p.danoBase * ConfigJogo.CRESCIMENTO_DANO ^ (nivel - 1)
 	if isShiny then d *= ConfigJogo.SHINY_MULT end
 	if isUlt then d *= p.multUlt end
 	d *= multDamage

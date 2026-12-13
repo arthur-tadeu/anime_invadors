@@ -4,13 +4,22 @@
 - Nível mínimo **1**, máximo **40** (`NIVEL_MAX`). Valores fora disso são travados no limite.
 - Faixas: Fase 1 = 1–10 · Fase 2 = 11–20 · Fase 3 = 21–30 · Endgame = 31–40.
 
-### Dano por nível (PROVISÓRIO)
+### Dano por nível (definido)
+Crescimento exponencial fixo de **15% por nível**, igual para todas as raridades.
+Cada nível aumenta 15% sobre o dano do nível anterior (acumulativo).
 ```
-escala(nivel) = 1 + CRESCIMENTO_DANO × (nivel - 1)      -- CRESCIMENTO_DANO = 0.05
+dano(nivel) = danoBase × CRESCIMENTO_DANO ^ (nivel - 1)      -- CRESCIMENTO_DANO = 1.15
 ```
 | Nível | 1 | 10 | 20 | 30 | 40 |
 |---|---|---|---|---|---|
-| Escala | 1x | 1,45x | 1,95x | 2,45x | 2,95x |
+| Escala | 1x | 3,52x | 14,23x | 57,58x | 232,92x |
+| Vegu (110) | 110 | 387 | 1.565 | 6.333 | 25.622 |
+| Vegu Shiny | 220 | 774 | 3.130 | 12.666 | 51.244 |
+
+Regras:
+- Shiny usa a mesma curva; com o dobro do dano base, tem sempre 2x o dano da normal no mesmo nível.
+- O multiplicador da ult não muda com o nível; ele se aplica sobre o dano já escalado.
+- A hierarquia entre raridades se mantém, pois todas crescem na mesma taxa.
 
 ## XP total do nível 1 ao 40 (definido)
 | Raridade | Normal | Shiny (2x) | Tempo-alvo |

@@ -4,7 +4,7 @@
 
 const CONFIG = {
   NIVEL_MAX: 40,
-  CRESCIMENTO_DANO: 0.05, // PROVISÓRIO: +5% do dano base por nível acima do 1
+  CRESCIMENTO_DANO: 1.15, // +15% por nível, composto: base × 1,15^(nível − 1)
   CURVA_XP: 1.5,          // PROVISÓRIO: expoente da curva de XP por nível
   SHINY_MULT: 2,
   CRIT_MULT: 3,
@@ -44,7 +44,7 @@ const MUNDOS = [
 const limitarNivel = (n) => Math.min(CONFIG.NIVEL_MAX, Math.max(1, Math.round(n)));
 
 function danoNoNivel(p, nivel, shiny) {
-  const escala = 1 + CONFIG.CRESCIMENTO_DANO * (nivel - 1);
+  const escala = Math.pow(CONFIG.CRESCIMENTO_DANO, nivel - 1);
   return p.dano * escala * (shiny ? CONFIG.SHINY_MULT : 1);
 }
 
@@ -66,7 +66,7 @@ function xpAcumulado(raridade, nivel, shiny) {
 const estado = { mundo: "guerreiros_z", nivel: 1, shiny: false };
 
 const $ = (s) => document.querySelector(s);
-const fmt = (n) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+const fmt = (n) => n.toLocaleString("pt-BR", { maximumFractionDigits: n < 1000 ? 1 : 0 });
 
 function cardPersonagem(p) {
   const { nivel, shiny } = estado;
@@ -160,6 +160,12 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest(".drop")) drop.open = false;
   if (!b) return;
 
+  if (b.id === "tema") {
+    const novo = document.documentElement.dataset.tema === "escuro" ? "claro" : "escuro";
+    document.documentElement.dataset.tema = novo;
+    localStorage.setItem("tema", novo);
+    iconeTema();
+  }
   if (b.dataset.mundo) { estado.mundo = b.dataset.mundo; desenharMundos(); }
   if (b.dataset.passo) definirNivel(estado.nivel + +b.dataset.passo);
   if (b.dataset.shiny) { estado.shiny = b.dataset.shiny === "true"; drop.open = false; desenharMundos(); }
@@ -168,6 +174,11 @@ document.addEventListener("click", (e) => {
     document.querySelectorAll("nav button").forEach((n) => n.classList.toggle("ativo", n === b));
   }
 });
+
+function iconeTema() {
+  $("#tema").textContent = document.documentElement.dataset.tema === "escuro" ? "☀" : "☾";
+}
+iconeTema();
 
 $("#nivel-max").textContent = CONFIG.NIVEL_MAX;
 campoNivel.max = sliderNivel.max = CONFIG.NIVEL_MAX;

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Anime Invaders</title>
+  <script>document.documentElement.dataset.tema = localStorage.getItem("tema") || "claro";</script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,11 +13,14 @@
     <strong>Anime Invaders</strong>
     <span class="sub">Base de balanceamento · Fase 1</span>
   </div>
-  <nav>
-    <button data-tela="mundos" class="ativo">Mundos</button>
-    <button data-tela="config">Config</button>
-    <button data-tela="xp">XP</button>
-  </nav>
+  <div class="topo-dir">
+    <nav>
+      <button data-tela="mundos" class="ativo">Mundos</button>
+      <button data-tela="config">Config</button>
+      <button data-tela="xp">XP</button>
+    </nav>
+    <button id="tema" class="tema" aria-label="Alternar modo noturno"></button>
+  </div>
 </header>
 
 <main>
@@ -71,7 +75,7 @@
     <h2>Cálculo de dano (nesta ordem)</h2>
     <ol class="passos">
       <li><b>Dano base</b> do personagem</li>
-      <li>× <b>nível</b> <small>1 + 0,05 × (nível − 1) · provisório</small></li>
+      <li>× <b>nível</b> <small>1,15^(nível − 1) · +15% por nível</small></li>
       <li>× <b>2</b> se Shiny</li>
       <li>× <b>multiplicador da ult</b> se for ult</li>
       <li>× <b>buff de dano</b> do jogador</li>
