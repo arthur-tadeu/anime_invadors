@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anime Invaders — Design</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Anime Invaders — Documento de Design</h1>
+  <p>Fase 1 · Base de balanceamento · versão de trabalho</p>
+  <nav>
+    <a href="#personagens">Personagens</a>
+    <a href="#shiny">Shiny</a>
+    <a href="#config">Config do jogo</a>
+    <a href="#xp">XP</a>
+  </nav>
+</header>
+
+<main>
+  <section id="personagens">
+    <h2>Personagens — Fase 1</h2>
+    <p>Atributos-base das versões normais no nível 1. Cada hit ocorre a cada 1 segundo.</p>
+    <table>
+      <tr><th>Personagem</th><th>Raridade</th><th class="num">Dano base</th><th class="num">Hits p/ ultar</th><th class="num">Mult. ult</th><th class="num">Dano da ult</th></tr>
+      <tr><td>Krilin</td><td class="r comum">Comum</td><td class="num">3</td><td class="num">4</td><td class="num">5x</td><td class="num">15</td></tr>
+      <tr><td>Yanshu</td><td class="r comum">Comum</td><td class="num">5</td><td class="num">5</td><td class="num">6x</td><td class="num">30</td></tr>
+      <tr><td>Goharu</td><td class="r raro">Raro</td><td class="num">8</td><td class="num">9</td><td class="num">9x</td><td class="num">72</td></tr>
+      <tr><td>Farmador Aura</td><td class="r epico">Épico</td><td class="num">12</td><td class="num">8</td><td class="num">5x</td><td class="num">60</td></tr>
+      <tr><td>Nappar</td><td class="r lendario">Lendário</td><td class="num">23</td><td class="num">3</td><td class="num">2,5x</td><td class="num">57,5</td></tr>
+      <tr><td>Koku</td><td class="r mitico">Mítico</td><td class="num">35</td><td class="num">5</td><td class="num">3,5x</td><td class="num">122,5</td></tr>
+      <tr><td>Vegu</td><td class="r secreto">Secreto</td><td class="num">110</td><td class="num">7</td><td class="num">10x</td><td class="num">1100</td></tr>
+    </table>
+
+    <h3>Identidade de combate</h3>
+    <ul>
+      <li><b class="comum">Krilin e Yanshu:</b> ults frequentes; unidades iniciais.</li>
+      <li><b class="raro">Goharu:</b> demora para carregar, multiplicador alto.</li>
+      <li><b class="epico">Farmador Aura:</b> calculista; espera a oportunidade de ataque.</li>
+      <li><b class="lendario">Nappar:</b> impulsivo; carrega rápido, multiplicador menor.</li>
+      <li><b class="mitico">Koku:</b> equilibrado, dano consistente.</li>
+      <li><b class="secreto">Vegu:</b> maior dano-base e ult muito forte; alto impacto individual.</li>
+    </ul>
+    <p class="pend">Pendente: crescimento de dano por nível (1 → 40).</p>
+  </section>
+
+  <section id="shiny">
+    <h2>Versões Shiny</h2>
+    <table>
+      <tr><th>Atributo</th><th>Shiny vs normal</th></tr>
+      <tr><td>Dano base</td><td>2x</td></tr>
+      <tr><td>Hits para ultar</td><td>Igual</td></tr>
+      <tr><td>Multiplicador da ult</td><td>Igual (dano final da ult dobra)</td></tr>
+      <tr><td>XP para evoluir</td><td>2x</td></tr>
+      <tr><td>XP ao ser sacrificada</td><td>2x</td></tr>
+    </table>
+  </section>
+
+  <section id="config">
+    <h2>Config do jogo</h2>
+    <p>Todo jogador começa com <b>1x</b> em tudo.</p>
+    <table>
+      <tr><th>Stat</th><th>Inicial</th><th>Afeta</th></tr>
+      <tr><td>Damage</td><td>1x</td><td>Dano de hits e ults</td></tr>
+      <tr><td>Luck</td><td>1x</td><td>Chance de raridade melhor / Shiny</td></tr>
+      <tr><td>XP</td><td>1x</td><td>XP ganho</td></tr>
+      <tr><td>Drop</td><td>1x</td><td>Drops</td></tr>
+      <tr><td>Crit chance</td><td class="pend">a definir</td><td>Chance de crítico</td></tr>
+      <tr><td>Crit damage</td><td>3x fixo</td><td>Crítico triplica o dano</td></tr>
+    </table>
+
+    <h3>Como os buffs se combinam</h3>
+    <div class="box">
+      Buffs do mesmo stat <b>somam</b>; o total <b>multiplica</b> o valor base.<br>
+      <code>mult = 1 + soma(bônus)</code> → ex.: +0,5x e +1x = <b>2,5x</b>
+    </div>
+
+    <h3>Ordem do cálculo de dano</h3>
+    <pre>dano = danoBase × (shiny ? 2 : 1)
+se ult:     dano × multUlt
+            dano × multDamage
+se crítico: dano × 3</pre>
+  </section>
+
+  <section id="xp">
+    <h2>Progressão de XP</h2>
+    <p>Nível máximo 40. Faixas: Fase 1 (1–10) · Fase 2 (11–20) · Fase 3 (21–30) · Endgame (31–40).</p>
+    <table>
+      <tr><th>Raridade</th><th class="num">Normal (XP até 40)</th><th class="num">Shiny (XP até 40)</th><th class="num">Tempo-alvo</th></tr>
+      <tr><td class="r comum">Comum</td><td class="num">47.250</td><td class="num">94.500</td><td class="num">30 min</td></tr>
+      <tr><td class="r raro">Raro</td><td class="num">94.500</td><td class="num">189.000</td><td class="num">1 h</td></tr>
+      <tr><td class="r epico">Épico</td><td class="num">189.000</td><td class="num">378.000</td><td class="num">2 h</td></tr>
+      <tr><td class="r lendario">Lendário</td><td class="num">330.750</td><td class="num">661.500</td><td class="num">3h30</td></tr>
+      <tr><td class="r mitico">Mítico</td><td class="num">661.500</td><td class="num">1.323.000</td><td class="num">7 h</td></tr>
+      <tr><td class="r secreto">Secreto</td><td class="num">945.000</td><td class="num">1.890.000</td><td class="num">10 h</td></tr>
+    </table>
+
+    <h3>Premissas</h3>
+    <ul>
+      <li>3 giros a cada 2 s = 5.400 giros por hora.</li>
+      <li>Comum do 1º mundo: 12,5 XP · Comum do último mundo: 17,5 XP (+40%).</li>
+      <li>Último mundo: 5.400 × 17,5 = 94.500 XP/hora.</li>
+      <li>Tempo-alvo usa só Comuns normais do último mundo como material.</li>
+    </ul>
+    <div class="box"><code>XP necessário = 5.400 × horas × 17,5</code></div>
+    <p class="pend">Pendente: divisão do XP por nível; XP de sacrifício de Raro ou superior.</p>
+  </section>
+</main>
+</body>
+</html>
