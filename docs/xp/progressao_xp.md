@@ -59,11 +59,22 @@ Marcos (Normal):
 | Mítico | 73.333 | 224.938 | 424.160 | 661.500 |
 | Secreto | 104.761 | 321.340 | 605.943 | 945.000 |
 
-## Sacrifício
+## Sacrifício (fusão)
 - Normal → XP base da carta. Shiny → 2x.
-- Comum: 12,5 XP (1º mundo) / 17,5 XP (último mundo).
-- Raro ou superior: ABERTO.
 - O status `xp` do jogador multiplica o XP recebido.
+- Como a fusão funciona no jogo: [combate/soco.md](../combate/soco.md#fusão-sacrifício).
+
+| Raridade sacrificada | XP (1º mundo) | Status |
+|---|---|---|
+| Comum | 12,5 (último mundo: 17,5) | definido |
+| Raro | 31,25 | PROVISÓRIO |
+| Épico | 125 | PROVISÓRIO |
+| Lendário | 593,75 | PROVISÓRIO |
+| Mítico | 2.187,5 | PROVISÓRIO |
+| Secreto | 12.500 | PROVISÓRIO |
+
+Raro em diante usa a mesma proporção entre raridades da versão anterior do jogo
+(Comum 2 · Raro 5 · Épico 20 · Lendário 95 · Mítico 350 · Secreto 2.000), escalada para Comum = 12,5.
 
 ## Luau
 ```lua
@@ -76,6 +87,8 @@ local XP = {
 		lendario = 330750, mitico = 661500, secreto = 945000,
 	},
 	XPSacrificio = { comumPrimeiroMundo = 12.5, comumUltimoMundo = 17.5 },
+	-- 1º mundo; Raro em diante PROVISÓRIO
+	XPSacrificioPorRaridade = { comum = 12.5, raro = 31.25, epico = 125, lendario = 593.75, mitico = 2187.5, secreto = 12500 },
 }
 
 function XP.acumulado(raridade: string, nivel: number, isShiny: boolean): number

@@ -37,7 +37,7 @@ const MUNDOS = [
   { id: "piratas",        nome: "Piratas",        personagens: [] },
 ];
 
-// NPCs por mundo — PROPOSTA, aguardando aprovação (ainda não está em /docs).
+// NPCs por mundo — espelho de /docs/npcs.
 // time: personagens de referência; cada raridade usa a média dos personagens dela no mundo.
 const NIVEIS_NPC = [
   { id: "muito_fraco",   nome: "Muito fraco" },
@@ -62,6 +62,9 @@ const NPCS = {
     { nome: "Frizo",               nivel: "boss",          vida: 25000, gold: 10500, respawn: "10 min", time: [["lendario", 10, 2], ["epico", 10, 1]] },
   ],
 };
+
+// Soco do jogador — espelho de /docs/combate/soco.md (PROVISÓRIO)
+const SOCO = { POR_SEGUNDO: 2, CRESCIMENTO: 1.12, XP_FATOR: 540 };
 
 // =====================================================================
 // FÓRMULAS — iguais às de /docs/config_jogo e /docs/xp
@@ -189,6 +192,26 @@ function desenharNPCs() {
   }).join("");
 }
 
+const danoSoco = (nivel) => Math.pow(SOCO.CRESCIMENTO, nivel - 1);
+const xpSocoProx = (nivel) => Math.round(SOCO.XP_FATOR * danoSoco(nivel) ** 2);
+
+function desenharSoco() {
+  const mundo = MUNDOS[0];
+  $("#tabela-etapas").innerHTML = `
+    <tr><th>NPC</th><th>Time de referência</th><th class="num">DPS do time</th><th class="num">Soco 25%</th><th class="num">Nível p/ 25%</th></tr>
+    ${NPCS[mundo.id].map((npc) => {
+      const dps = dpsTime(mundo, npc.time);
+      const nivel = Math.max(1, Math.round(1 + Math.log((0.25 * dps) / SOCO.POR_SEGUNDO) / Math.log(SOCO.CRESCIMENTO)));
+      const time = npc.time.map(([r, nv, q]) => `${q}x ${RARIDADES[r].nome} nv ${nv}`).join(" + ");
+      return `<tr><td>${npc.nome}</td><td>${time}</td><td class="num">${fmt(dps)}</td><td class="num">${fmt(0.25 * dps)}</td><td class="num">${nivel}</td></tr>`;
+    }).join("")}`;
+
+  const marcos = [1, 5, 10, 15, 20, 25, 30, 35, 40, 50];
+  $("#tabela-soco").innerHTML = `
+    <tr><th>Nível</th><th class="num">Dano</th><th class="num">DPS</th><th class="num">XP p/ próximo</th></tr>
+    ${marcos.map((n) => `<tr><td>${n}</td><td class="num">${fmt(danoSoco(n))}</td><td class="num">${fmt(danoSoco(n) * SOCO.POR_SEGUNDO)}</td><td class="num">${fmt(xpSocoProx(n))}</td></tr>`).join("")}`;
+}
+
 function desenharXP() {
   const marcos = [10, 20, 30, 40];
   $("#tabela-xp").innerHTML = `
@@ -255,3 +278,4 @@ campoNivel.max = sliderNivel.max = CONFIG.NIVEL_MAX;
 definirNivel(1);
 desenharXP();
 desenharNPCs();
+desenharSoco();

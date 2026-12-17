@@ -20,6 +20,19 @@ aplique a fórmula de [config_jogo.md](../config_jogo/config_jogo.md).
 
 > Nv 40 = base × 1,15^39 ≈ 232,92x. Shiny: dobrar tudo.
 
+## Modelo no Roblox Studio
+Os modelos em `ReplicatedStorage/Gacha/Modelos` têm outros nomes; o jogo mostra o nome destas docs.
+
+| ID | Modelo no Studio |
+|---|---|
+| `krilin` | Kuririn |
+| `yanshu` | Tenshinhan |
+| `goharu` | Gohan |
+| `farmador_aura` | Piccolo |
+| `nappar` | Nappa |
+| `koku` | Goku |
+| `vegu` | Vegeta |
+
 ## Identidade de combate
 | Personagem | Perfil |
 |---|---|

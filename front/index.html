@@ -17,6 +17,7 @@
     <nav>
       <button data-tela="mundos" class="ativo">Mundos</button>
       <button data-tela="npcs">NPCs</button>
+      <button data-tela="soco">Soco</button>
       <button data-tela="config">Config</button>
       <button data-tela="xp">XP</button>
     </nav>
@@ -58,13 +59,35 @@
   <section id="npcs" hidden>
     <div class="painel">
       <div id="lista-mundos-npc" class="pilulas"></div>
-      <span class="pend status-proposta">Proposta · aguardando aprovação</span>
     </div>
     <p class="resumo">
       Tempo para matar com o time de referência: 1 hit por segundo por personagem, time de 3,
       versões normais, sem buffs e sem crítico.
     </p>
     <div id="npcs-lista"></div>
+  </section>
+
+  <!-- SOCO -->
+  <section id="soco" hidden>
+    <h2>Soco do jogador</h2>
+    <div class="grade">
+      <div class="bloco"><span>Ritmo</span><b>2 socos/s</b><small>clique ou auto</small></div>
+      <div class="bloco"><span>Dano por nível</span><b>+12%</b><small>1 × 1,12^(nível − 1)</small></div>
+      <div class="bloco"><span>XP p/ próximo nível</span><b>540 × dano²</b></div>
+      <div class="bloco"><span>Fonte de XP</span><b>todo dano</b><small>seu e do seu time</small></div>
+    </div>
+    <div class="caixa">
+      Os personagens são a maior fonte de dano. O soco fica perto de <b>25% do DPS do time</b>:
+      como o XP vem do dano do time e o custo cresce com o quadrado do dano, ele acompanha a sua equipe sem passar dela.
+      <small>Valores provisórios. Detalhes em docs/combate/soco.md</small>
+    </div>
+
+    <h2>Soco × time em cada etapa</h2>
+    <div class="tabela"><table id="tabela-etapas"></table></div>
+    <p class="nota">"Nível p/ 25%": nível de soco em que o soco faz 25% do DPS do time de referência do NPC.</p>
+
+    <h2>Marcos</h2>
+    <div class="tabela"><table id="tabela-soco"></table></div>
   </section>
 
   <!-- CONFIG -->

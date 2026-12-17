@@ -195,7 +195,6 @@ dd small { font-size: .75rem; font-weight: 400; color: var(--suave); }
 .r-secreto  { --cor: var(--c-secreto); }
 
 /* ---------- npcs ---------- */
-.status-proposta { font-size: .8rem; font-weight: 600; padding: 0 8px; }
 .npc-nivel { color: var(--cor); }
 .ref { font-size: .75rem; color: var(--suave); border-top: 1px solid var(--borda); padding-top: 10px; }
 .n-muito_fraco   { --cor: var(--c-comum); }
