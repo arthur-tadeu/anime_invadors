@@ -16,6 +16,7 @@
   <div class="topo-dir">
     <nav>
       <button data-tela="mundos" class="ativo">Mundos</button>
+      <button data-tela="npcs">NPCs</button>
       <button data-tela="config">Config</button>
       <button data-tela="xp">XP</button>
     </nav>
@@ -51,6 +52,19 @@
 
     <p id="resumo" class="resumo"></p>
     <div id="cards" class="cards"></div>
+  </section>
+
+  <!-- NPCS (PROPOSTA) -->
+  <section id="npcs" hidden>
+    <div class="painel">
+      <div id="lista-mundos-npc" class="pilulas"></div>
+      <span class="pend status-proposta">Proposta · aguardando aprovação</span>
+    </div>
+    <p class="resumo">
+      Tempo para matar com o time de referência: 1 hit por segundo por personagem, time de 3,
+      versões normais, sem buffs e sem crítico.
+    </p>
+    <div id="npcs-lista"></div>
   </section>
 
   <!-- CONFIG -->

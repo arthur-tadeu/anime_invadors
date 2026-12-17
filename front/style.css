@@ -194,6 +194,17 @@ dd small { font-size: .75rem; font-weight: 400; color: var(--suave); }
 .r-mitico   { --cor: var(--c-mitico); }
 .r-secreto  { --cor: var(--c-secreto); }
 
+/* ---------- npcs ---------- */
+.status-proposta { font-size: .8rem; font-weight: 600; padding: 0 8px; }
+.npc-nivel { color: var(--cor); }
+.ref { font-size: .75rem; color: var(--suave); border-top: 1px solid var(--borda); padding-top: 10px; }
+.n-muito_fraco   { --cor: var(--c-comum); }
+.n-fraco         { --cor: var(--c-secreto); }
+.n-intermediario { --cor: var(--c-raro); }
+.n-forte         { --cor: var(--c-epico); }
+.n-mini_boss     { --cor: var(--c-lendario); }
+.n-boss          { --cor: var(--c-mitico); }
+
 /* ---------- config / xp ---------- */
 section h2 { font-size: .95rem; font-weight: 600; margin: 28px 0 12px; }
 section h2:first-child { margin-top: 4px; }

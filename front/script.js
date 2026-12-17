@@ -37,6 +37,32 @@ const MUNDOS = [
   { id: "piratas",        nome: "Piratas",        personagens: [] },
 ];
 
+// NPCs por mundo — PROPOSTA, aguardando aprovação (ainda não está em /docs).
+// time: personagens de referência; cada raridade usa a média dos personagens dela no mundo.
+const NIVEIS_NPC = [
+  { id: "muito_fraco",   nome: "Muito fraco" },
+  { id: "fraco",         nome: "Fraco" },
+  { id: "intermediario", nome: "Intermediário" },
+  { id: "forte",         nome: "Forte" },
+  { id: "mini_boss",     nome: "Mini boss" },
+  { id: "boss",          nome: "Boss" },
+];
+
+const NPCS = {
+  guerreiros_z: [
+    { nome: "Saibaimen Filhote",   nivel: "muito_fraco",   vida: 35,    gold: 10,    respawn: "5 s",    time: [["comum", 1, 1]] },
+    { nome: "Saibaimen",           nivel: "muito_fraco",   vida: 175,   gold: 55,    respawn: "5 s",    time: [["comum", 1, 3]] },
+    { nome: "Soldado de Frizo",    nivel: "fraco",         vida: 380,   gold: 120,   respawn: "5 s",    time: [["comum", 5, 3]] },
+    { nome: "Soldado de Elite",    nivel: "fraco",         vida: 770,   gold: 255,   respawn: "5 s",    time: [["comum", 10, 3]] },
+    { nome: "Kiwo",                nivel: "intermediario", vida: 1500,  gold: 510,   respawn: "5 s",    time: [["raro", 10, 1], ["comum", 10, 2]] },
+    { nome: "Dodorio",             nivel: "intermediario", vida: 2100,  gold: 735,   respawn: "5 s",    time: [["epico", 7, 1], ["raro", 10, 1], ["comum", 10, 1]] },
+    { nome: "Zarbo",               nivel: "forte",         vida: 3600,  gold: 1300,  respawn: "5 s",    time: [["epico", 10, 1], ["raro", 10, 2]] },
+    { nome: "Rikum",               nivel: "forte",         vida: 4700,  gold: 1750,  respawn: "5 s",    time: [["epico", 10, 2], ["raro", 10, 1]] },
+    { nome: "Capitão Ginyo",       nivel: "mini_boss",     vida: 7800,  gold: 3000,  respawn: "2 min",  time: [["epico", 10, 2], ["lendario", 7, 1]] },
+    { nome: "Frizo",               nivel: "boss",          vida: 25000, gold: 10500, respawn: "10 min", time: [["lendario", 10, 2], ["epico", 10, 1]] },
+  ],
+};
+
 // =====================================================================
 // FÓRMULAS — iguais às de /docs/config_jogo e /docs/xp
 // =====================================================================
@@ -59,11 +85,19 @@ function xpAcumulado(raridade, nivel, shiny) {
   return Math.round(total * Math.pow((nivel - 1) / (CONFIG.NIVEL_MAX - 1), CONFIG.CURVA_XP));
 }
 
+function dpsTime(mundo, time) {
+  return time.reduce((total, [raridade, nivel, qtd]) => {
+    const lista = mundo.personagens.filter((p) => p.raridade === raridade);
+    const media = lista.reduce((s, p) => s + dpsMedio(p, danoNoNivel(p, nivel, false)), 0) / lista.length;
+    return total + media * qtd;
+  }, 0);
+}
+
 // =====================================================================
 // INTERFACE
 // =====================================================================
 
-const estado = { mundo: "guerreiros_z", nivel: 1, shiny: false };
+const estado = { mundo: "guerreiros_z", mundoNpc: "guerreiros_z", nivel: 1, shiny: false };
 
 const $ = (s) => document.querySelector(s);
 const fmt = (n) => n.toLocaleString("pt-BR", { maximumFractionDigits: n < 1000 ? 1 : 0 });
@@ -120,6 +154,41 @@ function desenharMundos() {
     : `<div class="vazio">Nenhum personagem cadastrado neste mundo ainda.</div>`;
 }
 
+function desenharNPCs() {
+  $("#lista-mundos-npc").innerHTML = MUNDOS.map((m) =>
+    `<button data-mundo-npc="${m.id}" class="${m.id === estado.mundoNpc ? "ativo" : ""}">${m.nome}</button>`
+  ).join("");
+
+  const mundo = MUNDOS.find((m) => m.id === estado.mundoNpc);
+  const npcs = NPCS[mundo.id] || [];
+  if (!npcs.length) {
+    $("#npcs-lista").innerHTML = `<div class="cards"><div class="vazio">Nenhum NPC cadastrado neste mundo ainda.</div></div>`;
+    return;
+  }
+
+  $("#npcs-lista").innerHTML = NIVEIS_NPC.map((n) => {
+    const grupo = npcs.filter((npc) => npc.nivel === n.id);
+    if (!grupo.length) return "";
+    return `
+      <h2 class="npc-nivel n-${n.id}">${n.nome}</h2>
+      <div class="cards">${grupo.map((npc) => {
+        const dps = dpsTime(mundo, npc.time);
+        const time = npc.time.map(([r, nv, q]) => `${q}x ${RARIDADES[r].nome} nv ${nv}`).join(" + ");
+        return `
+          <article class="card n-${n.id}">
+            <h3>${npc.nome}</h3>
+            <dl class="stats">
+              <div><dt>Vida</dt><dd>${fmt(npc.vida)}</dd></div>
+              <div><dt>Tempo p/ matar</dt><dd>~${Math.round(npc.vida / dps)}<small> s</small></dd></div>
+              <div><dt>Gold</dt><dd>${fmt(npc.gold)}</dd></div>
+              <div><dt>Respawn</dt><dd>${npc.respawn}</dd></div>
+            </dl>
+            <p class="ref"><b>Referência:</b> ${time} · ${fmt(dps)} DPS</p>
+          </article>`;
+      }).join("")}</div>`;
+  }).join("");
+}
+
 function desenharXP() {
   const marcos = [10, 20, 30, 40];
   $("#tabela-xp").innerHTML = `
@@ -167,6 +236,7 @@ document.addEventListener("click", (e) => {
     iconeTema();
   }
   if (b.dataset.mundo) { estado.mundo = b.dataset.mundo; desenharMundos(); }
+  if (b.dataset.mundoNpc) { estado.mundoNpc = b.dataset.mundoNpc; desenharNPCs(); }
   if (b.dataset.passo) definirNivel(estado.nivel + +b.dataset.passo);
   if (b.dataset.shiny) { estado.shiny = b.dataset.shiny === "true"; drop.open = false; desenharMundos(); }
   if (b.dataset.tela) {
@@ -184,3 +254,4 @@ $("#nivel-max").textContent = CONFIG.NIVEL_MAX;
 campoNivel.max = sliderNivel.max = CONFIG.NIVEL_MAX;
 definirNivel(1);
 desenharXP();
+desenharNPCs();
