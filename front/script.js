@@ -38,6 +38,26 @@ const MUNDOS = [
   { id: "piratas",        nome: "Piratas",        personagens: [] },
 ];
 
+// Ascensões (PROPOSTA, só no site). `base` = id do personagem; cada uma exige a anterior + RECEITA_ASCENSAO.
+const RECEITA_ASCENSAO = [["comum", 50], ["raro", 25], ["epico", 10], ["lendario", 1]];
+const ASCENSOES = [
+  { base: "krilin", asc: 1, dano: 10, hits: 5,  mult: 5,  foco: "Equilibrado",
+    texto: "Mais forte que um Raro normal, mas mais fraco que um Épico normal." },
+  { base: "krilin", asc: 2, dano: 11, hits: 30, mult: 90, foco: "Dano explosivo",
+    texto: "Carregamento extremamente demorado, compensado por uma ult devastadora." },
+  { base: "krilin", asc: 3, dano: 20, hits: 5,  mult: 5,  foco: "DPS constante",
+    texto: "Dano constante e consistente, no nível de um Lendário normal." },
+];
+
+// Faixas da tier list, da mais forte para a mais fraca. `vagas` = quantas unidades cabem.
+const TIERS = [
+  { id: "topo",  nome: "Mais forte",   sub: "a nº 1 do jogo", vagas: 1 },
+  { id: "meta",  nome: "Meta (S)",     sub: "as 5 seguintes", vagas: 5 },
+  { id: "forte", nome: "Forte",        sub: "as 10 seguintes", vagas: 10 },
+  { id: "gasto", nome: "Dá pro gasto", sub: "as 20 seguintes", vagas: 20 },
+  { id: "meh",   nome: "Meh",          sub: "o resto", vagas: Infinity },
+];
+
 // NPCs por mundo — espelho de /docs/npcs.
 // time: personagens de referência; cada raridade usa a média dos personagens dela no mundo.
 const NIVEIS_NPC = [
@@ -83,6 +103,22 @@ function dpsMedio(p, dano) {
   return (p.hits * dano + dano * p.mult) / (p.hits + 1) / CONFIG.HIT_INTERVALO;
 }
 
+// Dano somado em `segundos` atacando sem parar, começando com a ult descarregada.
+function danoEmTempo(p, dano, segundos) {
+  const ataques = Math.floor(segundos / CONFIG.HIT_INTERVALO);
+  const ults = Math.floor(ataques / (p.hits + 1));
+  return (ataques - ults) * dano + ults * dano * p.mult;
+}
+
+// Personagens de todos os mundos + ascensões (a ascensão herda a raridade do personagem).
+function todasUnidades() {
+  const normais = MUNDOS.flatMap((m) => m.personagens);
+  return normais.concat(ASCENSOES.map((a) => {
+    const base = normais.find((p) => p.id === a.base);
+    return { ...a, id: `${a.base}_asc${a.asc}`, nome: base.nome, raridade: base.raridade };
+  }));
+}
+
 // XP acumulado desde o nível 1 até chegar em `nivel`.
 function xpAcumulado(raridade, nivel, shiny) {
   const total = RARIDADES[raridade].xp40 * (shiny ? CONFIG.SHINY_MULT : 1);
@@ -121,6 +157,7 @@ function cardPersonagem(p) {
         <div>
           <h3>${p.nome}</h3>
           <span class="tag">${RARIDADES[p.raridade].nome}</span>
+          ${p.asc ? `<span class="tag tag-asc">Ascensão ${p.asc}</span>` : ""}
         </div>
         <span class="nv">Nv ${nivel}</span>
       </div>
@@ -142,6 +179,15 @@ function cardPersonagem(p) {
         <div class="progresso"><i style="width:${pct}%"></i></div>
         <small>${xpProx ? `Próximo nível: ${fmt(xpProx)} XP` : "Nível máximo"}</small>
       </div>
+      ${p.asc ? `
+      <div class="asc">
+        <p><b>${p.foco}.</b> ${p.texto}</p>
+        <b>Requisitos</b>
+        <ul>
+          <li>1 ${p.nome}${p.asc > 1 ? ` Ascensão ${p.asc - 1}` : ""}</li>
+          ${RECEITA_ASCENSAO.map(([r, q]) => `<li class="r-${r}">${q} <span class="tag">${RARIDADES[r].nome}</span></li>`).join("")}
+        </ul>
+      </div>` : ""}
     </article>`;
 }
 
@@ -158,6 +204,43 @@ function desenharMundos() {
   $("#cards").innerHTML = mundo.personagens.length
     ? mundo.personagens.map(cardPersonagem).join("")
     : `<div class="vazio">Nenhum personagem cadastrado neste mundo ainda.</div>`;
+  desenharAscensoes();
+}
+
+function desenharAscensoes() {
+  const mundo = MUNDOS.find((m) => m.id === estado.mundo);
+  const lista = todasUnidades().filter((u) => u.asc && mundo.personagens.some((p) => p.id === u.base));
+  $("#ascensoes").innerHTML = lista.length ? `
+    <h2>Ascensões <span class="pend">(proposta)</span></h2>
+    <div class="cards">${lista.map(cardPersonagem).join("")}</div>
+    <p class="nota">Os materiais são consumidos para sempre. O nível máximo continua ${CONFIG.NIVEL_MAX}.</p>` : "";
+}
+
+function desenharTier(alvo, valor, unidade) {
+  const lista = todasUnidades().map((u) => ({ u, v: valor(u) })).sort((a, b) => b.v - a.v);
+  let pos = 0;
+  $(alvo).innerHTML = TIERS.map((t) => {
+    const grupo = lista.slice(pos, pos + t.vagas);
+    const inicio = pos;
+    pos += grupo.length;
+    return `
+      <div class="tier t-${t.id}">
+        <div class="tier-nome"><b>${t.nome}</b><small>${t.sub}</small></div>
+        <div class="tier-itens">${grupo.map(({ u, v }, i) => `
+          <div class="unidade r-${u.raridade}">
+            <span class="pos">${inicio + i + 1}º</span>
+            <div>
+              <b>${u.nome}</b>${u.asc ? ` <span class="tag tag-asc">Asc ${u.asc}</span>` : ""}
+              <small>${unidade(v)}</small>
+            </div>
+          </div>`).join("") || `<span class="tier-vazio">Ninguém ainda</span>`}</div>
+      </div>`;
+  }).join("");
+}
+
+function desenharTiers() {
+  desenharTier("#tier-dano", (u) => u.dano, (v) => `${fmt(v)} de dano`);
+  desenharTier("#tier-dps", (u) => danoEmTempo(u, u.dano, 60), (v) => `${fmt(v)} em 1 min · ${fmt(v / 60)} DPS`);
 }
 
 function desenharNPCs() {
@@ -282,3 +365,4 @@ definirNivel(1);
 desenharXP();
 desenharNPCs();
 desenharSoco();
+desenharTiers();

@@ -16,6 +16,7 @@
   <div class="topo-dir">
     <nav>
       <button data-tela="mundos" class="ativo">Mundos</button>
+      <button data-tela="tiers">Tier list</button>
       <button data-tela="npcs">NPCs</button>
       <button data-tela="soco">Soco</button>
       <button data-tela="config">Config</button>
@@ -53,6 +54,20 @@
 
     <p id="resumo" class="resumo"></p>
     <div id="cards" class="cards"></div>
+    <div id="ascensoes"></div>
+  </section>
+
+  <!-- TIER LIST -->
+  <section id="tiers" hidden>
+    <h2>Dano base</h2>
+    <p class="nota nota-topo">Quem tira mais dano em um único soco, sem contar a ult.</p>
+    <div id="tier-dano" class="tiers"></div>
+
+    <h2>DPS</h2>
+    <p class="nota nota-topo">Quem causa mais dano em 1 minuto atacando sem parar, já com as ults que saem nesse tempo.</p>
+    <div id="tier-dps" class="tiers"></div>
+
+    <p class="nota">Todos no nível 1, versão normal, sem buffs e sem crítico. Como todos crescem 15% por nível, a ordem é a mesma em qualquer nível igual.</p>
   </section>
 
   <!-- NPCS (PROPOSTA) -->

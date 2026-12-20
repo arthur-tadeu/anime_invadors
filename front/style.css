@@ -154,7 +154,7 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
   background: color-mix(in srgb, var(--cor) 14%, transparent);
 }
 .card h3 { font-size: 1rem; font-weight: 600; }
-.nv { margin-left: auto; font-size: .75rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+.nv { margin-left: auto; white-space: nowrap; font-size: .75rem; color: var(--suave); font-variant-numeric: tabular-nums; }
 
 .tag {
   display: inline-block;
@@ -193,6 +193,46 @@ dd small { font-size: .75rem; font-weight: 400; color: var(--suave); }
 .r-lendario { --cor: var(--c-lendario); }
 .r-mitico   { --cor: var(--c-mitico); }
 .r-secreto  { --cor: var(--c-secreto); }
+
+/* ---------- ascensões ---------- */
+.tag-asc { color: var(--shiny); background: color-mix(in srgb, var(--shiny) 16%, transparent); }
+.asc { border-top: 1px solid var(--borda); margin-top: 12px; padding-top: 12px; font-size: .78rem; }
+.asc p { color: var(--suave); margin-bottom: 10px; }
+.asc p b { color: var(--texto); }
+.asc ul { list-style: none; display: grid; gap: 4px; margin-top: 6px; }
+
+section #ascensoes h2 { margin-top: 28px; }
+
+/* ---------- tier list ---------- */
+.nota-topo { margin: -6px 0 12px; }
+.tiers { display: grid; gap: 8px; }
+.tier {
+  display: grid; grid-template-columns: 130px 1fr;
+  background: var(--superficie);
+  border: 1px solid var(--borda); border-radius: 12px; overflow: hidden;
+}
+.tier-nome {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 12px 14px;
+  color: var(--cor);
+  background: color-mix(in srgb, var(--cor) 14%, transparent);
+}
+.tier-nome small { font-size: .7rem; opacity: .85; }
+.tier-itens { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; min-height: 64px; }
+.tier-vazio { font-size: .8rem; color: var(--suave); padding-left: 4px; }
+.unidade {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px 8px 10px;
+  border: 1px solid var(--borda); border-left: 3px solid var(--cor); border-radius: 8px;
+  font-size: .88rem;
+}
+.unidade small { display: block; font-size: .72rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+.pos { font-size: .75rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+.t-topo  { --cor: var(--c-mitico); }
+.t-meta  { --cor: var(--c-lendario); }
+.t-forte { --cor: var(--c-epico); }
+.t-gasto { --cor: var(--c-raro); }
+.t-meh   { --cor: var(--c-comum); }
 
 /* ---------- npcs ---------- */
 .npc-nivel { color: var(--cor); }
@@ -244,4 +284,6 @@ th { color: var(--suave); font-weight: 500; font-size: .78rem; }
 
 @media (max-width: 640px) {
   .nivel input[type=range] { display: none; }
+  .tier { grid-template-columns: 92px 1fr; }
+  .tier-nome { padding: 10px; font-size: .88rem; }
 }
