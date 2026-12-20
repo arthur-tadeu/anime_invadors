@@ -3,6 +3,7 @@
 // =====================================================================
 
 const CONFIG = {
+  HIT_INTERVALO: 1, // segundos entre um ataque e outro
   NIVEL_MAX: 40,
   CRESCIMENTO_DANO: 1.15, // +15% por nível, composto: base × 1,15^(nível − 1)
   CURVA_XP: 1.5,          // PROVISÓRIO: expoente da curva de XP por nível
@@ -77,9 +78,9 @@ function danoNoNivel(p, nivel, shiny) {
   return p.dano * escala * (shiny ? CONFIG.SHINY_MULT : 1);
 }
 
-// Ciclo: `hits` ataques normais carregam a ult; o ataque seguinte é a ult. 1 ataque por segundo.
+// Ciclo: `hits` ataques normais carregam a ult; o ataque seguinte é a ult. Um ataque a cada CONFIG.HIT_INTERVALO segundos.
 function dpsMedio(p, dano) {
-  return (p.hits * dano + dano * p.mult) / (p.hits + 1);
+  return (p.hits * dano + dano * p.mult) / (p.hits + 1) / CONFIG.HIT_INTERVALO;
 }
 
 // XP acumulado desde o nível 1 até chegar em `nivel`.
@@ -126,9 +127,11 @@ function cardPersonagem(p) {
 
       <dl class="stats">
         <div><dt>Dano</dt><dd>${fmt(dano)}</dd></div>
-        <div><dt>Ult</dt><dd>${fmt(dano * p.mult)}</dd></div>
+        <div><dt>Vel. de ataque</dt><dd>${fmt(1 / CONFIG.HIT_INTERVALO)}<small> /s</small></dd></div>
+        <div><dt>Hits</dt><dd>${p.hits}</dd></div>
+        <div><dt>Ult</dt><dd>x${fmt(p.mult)}</dd></div>
+        <div><dt>Dano da ult</dt><dd>${fmt(dano * p.mult)}</dd></div>
         <div><dt>DPS médio</dt><dd>${fmt(dpsMedio(p, dano))}</dd></div>
-        <div><dt>Carga</dt><dd>${p.hits}<small> hits</small></dd></div>
       </dl>
 
       <div class="xp">
