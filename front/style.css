@@ -203,6 +203,8 @@ dd small { font-size: .75rem; font-weight: 400; color: var(--suave); }
 
 section #ascensoes h2 { margin-top: 28px; }
 
+.cards-asc + .cards-asc { margin-top: 14px; }
+
 /* ---------- tier list ---------- */
 .nota-topo { margin: -6px 0 12px; }
 .tiers { display: grid; gap: 8px; }

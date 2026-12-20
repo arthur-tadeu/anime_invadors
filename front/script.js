@@ -38,8 +38,11 @@ const MUNDOS = [
   { id: "piratas",        nome: "Piratas",        personagens: [] },
 ];
 
-// Ascensões (PROPOSTA, só no site). `base` = id do personagem; cada uma exige a anterior + RECEITA_ASCENSAO.
-const RECEITA_ASCENSAO = [["comum", 50], ["raro", 25], ["epico", 10], ["lendario", 1]];
+// Ascensões (PROPOSTA, só no site). `base` = id do personagem; cada uma exige a anterior + a receita do personagem.
+const RECEITAS_ASCENSAO = {
+  krilin: [["comum", 50], ["raro", 25], ["epico", 10], ["lendario", 1]],
+  yanshu: [["comum", 25], ["raro", 35], ["epico", 15], ["lendario", 2]],
+};
 const ASCENSOES = [
   { base: "krilin", asc: 1, dano: 10, hits: 5,  mult: 5,  foco: "Equilibrado",
     texto: "Mais forte que um Raro normal, mas mais fraco que um Épico normal." },
@@ -47,6 +50,12 @@ const ASCENSOES = [
     texto: "Carregamento extremamente demorado, compensado por uma ult devastadora." },
   { base: "krilin", asc: 3, dano: 20, hits: 5,  mult: 5,  foco: "DPS constante",
     texto: "Dano constante e consistente, no nível de um Lendário normal." },
+  { base: "yanshu", asc: 1, dano: 12, hits: 5,  mult: 5,  foco: "Equilibrado",
+    texto: "Mais forte que o Krilin Ascensão 1 e que um Épico normal." },
+  { base: "yanshu", asc: 2, dano: 13, hits: 30, mult: 100, foco: "Dano explosivo",
+    texto: "Demora muito para carregar, mas a ult é devastadora." },
+  { base: "yanshu", asc: 3, dano: 23, hits: 5,  mult: 5,  foco: "DPS constante",
+    texto: "Dano constante e consistente, acima de um Lendário normal." },
 ];
 
 // Faixas da tier list, da mais forte para a mais fraca. `vagas` = quantas unidades cabem.
@@ -185,7 +194,7 @@ function cardPersonagem(p) {
         <b>Requisitos</b>
         <ul>
           <li>1 ${p.nome}${p.asc > 1 ? ` Ascensão ${p.asc - 1}` : ""}</li>
-          ${RECEITA_ASCENSAO.map(([r, q]) => `<li class="r-${r}">${q} <span class="tag">${RARIDADES[r].nome}</span></li>`).join("")}
+          ${RECEITAS_ASCENSAO[p.base].map(([r, q]) => `<li class="r-${r}">${q} <span class="tag">${RARIDADES[r].nome}</span></li>`).join("")}
         </ul>
       </div>` : ""}
     </article>`;
@@ -212,7 +221,8 @@ function desenharAscensoes() {
   const lista = todasUnidades().filter((u) => u.asc && mundo.personagens.some((p) => p.id === u.base));
   $("#ascensoes").innerHTML = lista.length ? `
     <h2>Ascensões <span class="pend">(proposta)</span></h2>
-    <div class="cards">${lista.map(cardPersonagem).join("")}</div>
+    ${[...new Set(lista.map((u) => u.base))].map((b) =>
+      `<div class="cards cards-asc">${lista.filter((u) => u.base === b).map(cardPersonagem).join("")}</div>`).join("")}
     <p class="nota">Os materiais são consumidos para sempre. O nível máximo continua ${CONFIG.NIVEL_MAX}.</p>` : "";
 }
 
